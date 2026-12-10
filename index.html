@@ -1,175 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🍕 Pizza Pro | Menu & Order</title>
-  <style>
-    body { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; background: #fff8f0; color: #333; }
-    header { background: linear-gradient(90deg, #ff5252, #ff9800); color: white; padding: 1rem; text-align: center; }
-    h1 { margin: 0; font-size: 2.2rem; }
-    .container { padding: 1rem; max-width: 800px; margin: auto; }
-    .section { margin-bottom: 2rem; }
-    h2 { color: #d84315; margin-top: 2rem; font-size: 1.5rem; }
-    ul { list-style: none; padding: 0; }
-    li { background: #fff; margin-bottom: 0.5rem; padding: 1rem; border-radius: 8px; box-shadow: 0 0 6px rgba(0,0,0,0.1); }
-    button.add-btn, button.clear-btn { background: #00c853; color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; margin-top: 0.5rem; font-size: 1rem; }
-    button.clear-btn { background: #d32f2f; margin-left: 10px; }
-    .cart { background: #f1f1f1; padding: 1rem; border-radius: 8px; }
-    .cart h3 { margin-top: 0; }
-    .cart-items { margin-bottom: 1rem; }
-    .order-btn { display: inline-block; background: #25D366; color: white; padding: 0.6rem 1rem; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 0.5rem; }
-    footer { text-align: center; padding: 1rem; font-size: 0.9rem; color: #777; }
-    #toast {
-      visibility: hidden;
-      min-width: 250px;
-      background-color: #323232;
-      color: #fff;
-      text-align: center;
-      border-radius: 6px;
-      padding: 1rem;
-      position: fixed;
-      z-index: 1;
-      left: 50%;
-      bottom: 30px;
-      transform: translateX(-50%);
-      font-size: 1rem;
-    }
-    #toast.show {
-      visibility: visible;
-      animation: fadein 0.5s, fadeout 0.5s 2.5s;
-    }
-    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-    @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pizza Pro × Café Sia — Menu</title>
+<meta name="description" content="Pure veg pizza, momos, thukpa, pasta, shakes and mojitos in Balawala, Dehradun. Order on WhatsApp. Free delivery up to 2 km (min ₹300).">
+<meta name="theme-color" content="#3A2619">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8EF; --card: #FFFFFF; --beige: #F1DFCB; --ink: #3A2619; --ink-soft: #7A5A44; --line: #EADBC9;
+    --tomato: #C6402B; --tomato-ink: #FFFFFF; --veg: #2E7D46; --gold: #E3A23B; --wa: #1FA855; --wa-ink: #FFFFFF;
+    --shadow: 0 2px 10px rgba(58,38,25,.08);
+    --display: 'Fraunces', Georgia, serif; --body: 'Mukta', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1E1611; --card: #2A201A; --beige: #3A2C22; --ink: #F6EBDD; --ink-soft: #CDB59E; --line: #3F3027;
+    --tomato: #E0624C; --veg: #5DBB7A; --gold: #F0B95A; --wa: #25C266; --shadow: none;
+  }}
+  :root[data-theme="dark"] {
+    --bg: #1E1611; --card: #2A201A; --beige: #3A2C22; --ink: #F6EBDD; --ink-soft: #CDB59E; --line: #3F3027;
+    --tomato: #E0624C; --veg: #5DBB7A; --gold: #F0B95A; --wa: #25C266; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 120px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--body); -webkit-text-size-adjust: 100%; padding-bottom: 96px; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+  /* header */
+  .hero { background: var(--beige); padding: 28px 0 20px; }
+  .brand { font: 800 clamp(30px, 8.5vw, 46px)/1 var(--display); margin: 0; letter-spacing: -.01em; }
+  .brand .pp { color: var(--tomato); }
+  .brand .x { color: var(--ink-soft); font-weight: 600; padding: 0 .12em; }
+  .tagline { margin: 8px 0 14px; color: var(--ink-soft); font-size: 17px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .badges li { background: var(--card); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow); }
+  .vegmark { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--veg); position: relative; vertical-align: -2px; margin-right: 6px; }
+  .vegmark::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--veg); }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .quick a { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--ink);
+             background: var(--card); border-radius: 12px; padding: 10px 4px; font-weight: 600; font-size: 14px; box-shadow: var(--shadow); }
+  .quick svg { width: 22px; height: 22px; }
+
+  /* sticky nav */
+  .nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0 8px; }
+  .search { width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 14px; font-size: 16px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: none; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+             border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .chips a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* menu */
+  section.cat { padding-top: 22px; }
+  section.cat h2 { font: 800 26px/1.1 var(--display); margin: 0 0 4px; }
+  .cat .photo { height: 150px; border-radius: 14px; background: var(--beige) center/cover; margin: 10px 0; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 14px; }
+  h3.group { font: 800 13px var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 6px; }
+  .item { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 8px 0; box-shadow: var(--shadow);
+          display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .item .nm { font-weight: 800; font-size: 17px; line-height: 1.2; }
+  .item .ds { grid-column: 1 / -1; color: var(--ink-soft); font-size: 15px; margin-top: -2px; }
+  .item .pr { font-weight: 800; color: var(--tomato); white-space: nowrap; }
+  .sizes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .size { border: 1.5px solid var(--line); background: transparent; border-radius: 10px; padding: 5px 10px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+  .size b { color: var(--tomato); }
+  .add { background: var(--tomato); color: var(--tomato-ink); border: 0; border-radius: 10px; padding: 6px 16px; font-weight: 800; cursor: pointer; min-height: 38px; }
+  .stepper { display: inline-flex; align-items: center; border-radius: 10px; overflow: hidden; background: var(--tomato); color: var(--tomato-ink); }
+  .stepper button { background: transparent; border: 0; color: inherit; width: 36px; height: 38px; font-size: 20px; font-weight: 800; cursor: pointer; }
+  .stepper span { min-width: 22px; text-align: center; font-weight: 800; }
+  .size.in { border-color: var(--tomato); background: color-mix(in srgb, var(--tomato) 12%, transparent); }
+  .empty { color: var(--ink-soft); padding: 24px 0; text-align: center; }
+
+  /* info */
+  .info { margin-top: 32px; background: var(--beige); border-radius: 16px; padding: 18px; }
+  .info h2 { font: 800 22px var(--display); margin: 0 0 8px; }
+  .info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  .info dt { font-weight: 800; } .info dd { margin: 0; }
+  .info a { color: var(--ink); }
+  footer { text-align: center; color: var(--ink-soft); font-size: 14px; padding: 24px 16px 8px; }
+
+  /* cart bar + sheet */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+  .bar button { width: 100%; max-width: 688px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+                background: var(--wa); color: var(--wa-ink); border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 800; font-size: 17px; cursor: pointer; }
+  .bar[hidden] { display: none; }
+  dialog { border: 0; padding: 0; width: 100%; max-width: 720px; max-height: 92vh; margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--bg); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .sheet { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet h2 { font: 800 24px var(--display); margin: 0; }
+  .sheet .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .x-btn { background: var(--card); border: 1px solid var(--line); border-radius: 999px; width: 38px; height: 38px; cursor: pointer; font-size: 18px; }
+  .line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .line .nm { font-weight: 600; line-height: 1.2; } .line .nm small { color: var(--ink-soft); display: block; }
+  .line .amt { font-weight: 800; min-width: 60px; text-align: right; }
+  .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 20px; padding: 12px 0; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 12px; }
+  .seg label { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font-weight: 600; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { border-color: var(--wa); background: color-mix(in srgb, var(--wa) 12%, transparent); }
+  .field { display: block; margin: 10px 0; } .field span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; font-size: 16px; }
+  .warn { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+  .send { width: 100%; background: var(--wa); color: var(--wa-ink); border: 0; border-radius: 14px; padding: 15px; font-weight: 800; font-size: 18px; cursor: pointer; margin-top: 8px; }
+  .clear { width: 100%; background: transparent; border: 0; color: var(--ink-soft); padding: 12px; cursor: pointer; text-decoration: underline; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toast { transition: none; } }
+</style>
 </head>
 <body>
-  <header>
-    <h1>🍕 Pizza Pro</h1>
-    <p>Hotter than your ex. Cheaper than therapy. 🔥</p>
-  </header>
 
-  <div class="container">
-    <div class="section">
-      <h2>🥦 Veg Pizzas</h2>
-      <ul>
-        <li>
-          Margherita (Regular) – ₹100<br />
-          <button class="add-btn" onclick="addToCart('Margherita Pizza (Regular)', 100)">Add to Cart</button>
-        </li>
-        <li>
-          Margherita (Medium) – ₹180<br />
-          <button class="add-btn" onclick="addToCart('Margherita Pizza (Medium)', 180)">Add to Cart</button>
-        </li>
-        <li>
-          Margherita (Large) – ₹320<br />
-          <button class="add-btn" onclick="addToCart('Margherita Pizza (Large)', 320)">Add to Cart</button>
-        </li>
-        <li>
-          Fresh Veggietariana (Regular) – ₹150<br />
-          <button class="add-btn" onclick="addToCart('Fresh Veggietariana Pizza (Regular)', 150)">Add to Cart</button>
-        </li>
-        <li>
-          Fresh Veggietariana (Medium) – ₹250<br />
-          <button class="add-btn" onclick="addToCart('Fresh Veggietariana Pizza (Medium)', 250)">Add to Cart</button>
-        </li>
-        <li>
-          Fresh Veggietariana (Large) – ₹400<br />
-          <button class="add-btn" onclick="addToCart('Fresh Veggietariana Pizza (Large)', 400)">Add to Cart</button>
-        </li>
-      </ul>
-    </div>
-
-    <div class="section">
-      <h2>🥟 Momos</h2>
-      <ul>
-        <li>
-          Veg Momos (8 pcs) – ₹70<br />
-          <button class="add-btn" onclick="addToCart('Veg Momos (8 pcs)', 70)">Add to Cart</button>
-        </li>
-        <li>
-          Corn Cheese Momos – ₹100<br />
-          <button class="add-btn" onclick="addToCart('Corn Cheese Momos', 100)">Add to Cart</button>
-        </li>
-      </ul>
-    </div>
-
-    <div class="section">
-      <h2>🥤 Drinks</h2>
-      <ul>
-        <li>
-          Classic Mint Mojito – ₹60<br />
-          <button class="add-btn" onclick="addToCart('Classic Mint Mojito', 60)">Add to Cart</button>
-        </li>
-        <li>
-          Oreo Shake – ₹90<br />
-          <button class="add-btn" onclick="addToCart('Oreo Shake', 90)">Add to Cart</button>
-        </li>
-      </ul>
-    </div>
-
-    <div class="section cart">
-      <h3>🛒 Your Cart</h3>
-      <div class="cart-items" id="cart-items">No items yet.</div>
-      <div id="cart-total"></div>
-      <a href="#" id="whatsapp-link" class="order-btn" target="_blank" style="display:none" onclick="playCheckoutSound()">Send Order via WhatsApp 💬</a>
-      <button class="clear-btn" onclick="clearCart()">Clear Cart 🧹</button>
+<header class="hero">
+  <div class="wrap">
+    <h1 class="brand"><span class="pp">Pizza Pro</span><span class="x">×</span>Café Sia</h1>
+    <p class="tagline">Ghar jaisa khana, bahar jaisa swaad · Balawala, Dehradun</p>
+    <ul class="badges">
+      <li><span class="vegmark" aria-hidden="true"></span>Pure Veg</li>
+      <li>🛵 Free delivery up to 2 km · min ₹300</li>
+      <li>🎂 Birthday · Anniversary · Kitty party</li>
+    </ul>
+    <div class="quick">
+      <a href="tel:+918273652898"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
+      <a id="waDirect" href="https://wa.me/918273652898"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+      <a href="https://maps.google.com/?q=7463%2B2F+Dehradun" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 0 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Directions</a>
     </div>
   </div>
+</header>
 
-  <div id="toast">Item added to cart! 🛍️</div>
-  <audio id="ding-sound" src="https://www.soundjay.com/buttons/sounds/button-09.mp3" preload="auto"></audio>
-  <audio id="checkout-sound" src="https://www.soundjay.com/button/sounds/button-4.mp3" preload="auto"></audio>
+<nav class="nav" aria-label="Menu sections">
+  <div class="wrap">
+    <input class="search" id="search" type="search" placeholder="Dish dhoondho — momo, paneer, shake…" aria-label="Search the menu">
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
 
-  <footer>
-    &copy; 2025 Pizza Pro. Made with 🍕, ❤️ and memes.
-  </footer>
+<main class="wrap" id="menu"></main>
 
-  <script>
-    let cart = [];
+<div class="wrap">
+  <section class="info" id="visit">
+    <h2>Visit · Order · Parties</h2>
+    <dl>
+      <dt>Where</dt><dd>Balawala, near Bangi Pulia, Dehradun 248019 · <a href="https://maps.google.com/?q=7463%2B2F+Dehradun" target="_blank" rel="noopener">Open in Maps</a></dd>
+      <dt>Pizza Pro</dt><dd>Mon–Wed 11 AM–9 PM · Thu–Sun 11:30 AM–9 PM</dd>
+      <dt>Café Sia</dt><dd>Every day 10 AM–10:30 PM</dd>
+      <dt>Phone</dt><dd><a href="tel:+918273652898">82736 52898</a> (call or WhatsApp)</dd>
+      <dt>Delivery</dt><dd>Free home delivery up to 2 km, minimum order ₹300</dd>
+      <dt>Parties</dt><dd>Special arrangements for birthday, anniversary and kitty party — WhatsApp to book</dd>
+    </dl>
+  </section>
+  <footer>Pizza Pro × Café Sia · Balawala, Dehradun · Prices as per current menu card</footer>
+</div>
 
-    function addToCart(item, price) {
-      cart.push({ item, price });
-      updateCart();
-      showToast();
-      document.getElementById("ding-sound").play();
+<div class="bar" id="bar" hidden>
+  <button id="openCart" type="button"><span id="barCount">0 items</span><span id="barTotal">View order · ₹0</span></button>
+</div>
+
+<dialog id="cart" aria-labelledby="cartTitle">
+  <form class="sheet" method="dialog" id="cartForm">
+    <div class="top"><h2 id="cartTitle">Your order</h2><button class="x-btn" value="close" aria-label="Close">✕</button></div>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <div class="seg" role="radiogroup" aria-label="Delivery or pickup">
+      <label><input type="radio" name="mode" value="Home delivery" checked> 🛵 Home delivery</label>
+      <label><input type="radio" name="mode" value="Pickup / dine-in"> 🏃 Pickup / dine-in</label>
+    </div>
+    <div class="warn" id="minWarn" hidden></div>
+    <label class="field"><span>Aapka naam</span><input id="cName" autocomplete="name" placeholder="Name"></label>
+    <label class="field" id="addrField"><span>Delivery address / landmark</span><textarea id="cAddr" rows="2" autocomplete="street-address" placeholder="Ghar ka pata, landmark"></textarea></label>
+    <label class="field"><span>Kuch special? (optional)</span><input id="cNote" placeholder="e.g. less spicy, extra cheese"></label>
+    <button class="send" type="button" id="send">Order on WhatsApp</button>
+    <button class="clear" type="button" id="clear">Clear order</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- MENU-DATA:START (generated from brand-kit/menu-data.json by brand-kit/tools/build_menu.py — edit the JSON, not this) -->
+<script id="menu-data" type="application/json">{"_source":"from-cousin/cafe sia  Pamphlet menu fb.pdf (2 pages). Transcribed exactly; 'pamphlet' field keeps the original spelling where the display name corrects a typo. Two-price items are labelled Half/Full as an assumption - see 00-to-confirm-with-him.md.","info":{"phone":"8273652898","whatsapp":"918273652898","pureVeg":true,"delivery":"Free home delivery up to 2 km, minimum order Rs. 300","parties":"Special arrangements for Birthday / Anniversary / Kitty Party","address":"Balawala, Near Bangi Pulia, Dehradun, Uttarakhand 248019","plusCode":"7463+2F Dehradun","mapsUrl":"https://maps.google.com/?q=7463%2B2F+Dehradun","hours":{"pizzaPro":"Mon-Wed 11 AM-9 PM, Thu-Sun 11:30 AM-9 PM (Google Maps)","cafeSia":"Daily 10 AM-10:30 PM (Google Maps)"}},"sizeSets":{"RML":["Regular","Medium","Large"],"HF":["Half","Full"]},"categories":[{"id":"soups","name":"Soups","items":[{"name":"Hot 'n' Sour Soup","pamphlet":"Hot 'n' Sour","price":70},{"name":"Manchow Soup","pamphlet":"Manchow","price":80},{"name":"Tomato Soup","pamphlet":"Tomato","price":60},{"name":"Lemon Coriander Soup","pamphlet":"Lemon Coriander","price":70},{"name":"Noodle Veg Soup","pamphlet":"Noodle Veg","price":70},{"name":"Lung Fung Soup","pamphlet":"Lung Fung","price":80},{"name":"Vegetable Soup","pamphlet":"Vegetable","price":60}]},{"id":"fries","name":"Fries","items":[{"name":"French Fry","price":120},{"name":"Peri Peri Fry","price":140}]},{"id":"wok","name":"From The Wok","items":[{"name":"Crispy Chilli Potato","pamphlet":"Crispy Chilly Potato","price":170},{"name":"Crispy Honey Chilli Potato","price":180},{"name":"Crispy Corn","sizes":"HF","prices":[150,230]},{"name":"Veg Manchurian (Dry/Gravy)","sizes":"HF","prices":[130,200]},{"name":"Paneer Manchurian (Dry/Gravy)","sizes":"HF","prices":[160,230]},{"name":"Paneer Hot Garlic","sizes":"HF","prices":[180,280]},{"name":"Veg Spring Roll","sizes":"HF","prices":[120,180]},{"name":"Cheesy Spring Roll","sizes":"HF","prices":[170,250]}]},{"id":"rice","name":"Sizzling Rice","items":[{"name":"Veg Fried Rice","sizes":"HF","prices":[150,220]},{"name":"Paneer Fried Rice","sizes":"HF","prices":[170,250]},{"name":"Schezwan Fried Rice","sizes":"HF","prices":[160,230]},{"name":"Fried Rice (Hakka Style)","sizes":"HF","prices":[160,230]},{"name":"Mushroom Fried Rice","sizes":"HF","prices":[150,220]}]},{"id":"noodles","name":"Noodles","items":[{"name":"Schezwan Veg Noodles","price":160},{"name":"Chilli Garlic Noodles","pamphlet":"Chilli Garlic","price":160},{"name":"Veg Hakka Noodles","price":180},{"name":"Veg Paneer Noodles","price":200},{"name":"Singaporean Noodles","pamphlet":"Singaporean","price":180}]},{"id":"momo","name":"Momo","items":[{"name":"Jhol Momo","price":170},{"name":"Devil Momo","price":170},{"name":"Corn Cheese Momo","pamphlet":"Corn Cheese","price":150},{"name":"Veg Momo","price":100},{"name":"Lauki Momo","price":100}]},{"id":"thukpa","name":"Thukpa","items":[{"name":"Vegetable Thukpa","pamphlet":"Vegetable","price":150},{"name":"Himalayan Thukpa","pamphlet":"Himalayan","price":180},{"name":"Mokthuk","desc":"Veg soup with momo","price":240}]},{"id":"thincrust","name":"Pizza (Thin Crust)","items":[{"name":"Pizza Diavola","desc":"Onion & chilli with capsicum","pamphletDesc":"Onion & Chilli with Capsium","price":350},{"name":"Italiano","desc":"Jalapeno, paneer, paprika, onion, olives, bell peppers","pamphletDesc":"Jalapeno, Paneer, Peprika, Onion, Olives, Bell Peppers","price":380},{"name":"Corn Capsico Blaze","desc":"Corn & capsicum","price":320},{"name":"Classic Margherita (Thin Crust)","pamphlet":"Classic Margherita","price":320},{"name":"Cafe Sia Style","pamphlet":"Cafe Siz Style","desc":"Mushroom, corn, onion","price":360}]},{"id":"pasta","name":"Pasta","items":[{"name":"Veg Arrabiata","desc":"Red sauce pasta with bell peppers, zucchini, onion","price":220},{"name":"White Sauce Pasta","desc":"Pasta in white sauce with zucchini, bell pepper, onion, corn, mushroom","price":280},{"name":"Veg Aglio E Olio","pamphlet":"Veg Aglo 'E' Olio","desc":"Butter tossed pasta with vegetables","price":220}]},{"id":"pizza","name":"Pizza (Regular / Medium / Large)","groups":true,"items":[{"group":"Single Toppings","name":"Margherita","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Onion Pizza","pamphlet":"Onion","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Capsicum Pizza","pamphlet":"Capsicum","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Tomato Pizza","pamphlet":"Tomato","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Mushroom Pizza","pamphlet":"Mushroom","sizes":"RML","prices":[120,200,350]},{"group":"Single Toppings","name":"Corn & Cheese Pizza","pamphlet":"Corn & Cheese","sizes":"RML","prices":[120,200,350]},{"group":"Veggie Trio","name":"Corn Capsicum Olives","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Mushroom","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Onion Tomato Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Jalapeno Paprika Capsicum","pamphlet":"Jalapeno Peprika Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Veg Jalfrezi","pamphlet":"Veg Jalfrazi","desc":"Onion, capsicum, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Fresh Veggietariana","desc":"Capsicum, onion, mushroom, tomato","sizes":"RML","prices":[150,250,400]},{"group":"Out of the Box","name":"Achari Veg","desc":"Capsicum, onion, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Mexican Veg","desc":"Chopped olives, onion, capsicum, tomato","sizes":"RML","prices":[160,280,400]},{"group":"Out of the Box","name":"Extra Veggieanza","pamphlet":"Extra Vegg(ie)anza","desc":"Corn, capsicum, onion, mushroom, olives, tomato, jalapeno, paprika","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Kadai Paneer Pizza","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Peppy Paneer","desc":"Capsicum, paprika, paneer","sizes":"RML","prices":[150,250,380]},{"group":"Paneer Special","name":"Achari Paneer","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Jalfrezi Paneer","pamphlet":"Jhalfrezi Paneer","desc":"Capsicum, corn","sizes":"RML","prices":[160,280,400]}]},{"id":"addon","name":"Pizza Add-ons","items":[{"name":"Add-on: Single Veg","pamphlet":"Single Veg","sizes":"RML","prices":[20,30,40]},{"name":"Add-on: Cheese","pamphlet":"Cheese","sizes":"RML","prices":[40,60,100]},{"name":"Add-on: Paneer","pamphlet":"Paneer","sizes":"RML","prices":[40,60,100]}]},{"id":"grilled","name":"Sandwich & Others Grilled","items":[{"name":"Veg Yasai Sandwich","desc":"Mushroom, tomato, onion, capsicum","price":130},{"name":"Cheese Chilli Garlic Toast","price":100},{"name":"Cheesy Fries","price":250},{"name":"French Fries (Salty)","price":100},{"name":"French Fries (Masala)","price":120}]},{"id":"icetea","name":"Ice Tea","items":[{"name":"Peach Ice Tea","pamphlet":"Peach","price":130},{"name":"Ginger Honey Ice Tea","pamphlet":"Ginger Honey","price":150},{"name":"Lemon Ice Tea","pamphlet":"Lemon","price":120}]},{"id":"mojito","name":"Mojito","items":[{"name":"Fresh Lime Soda/Water","price":100},{"name":"Classic Mint Mojito","pamphlet":"Classic Mint","price":130},{"name":"Strawberry Mojito","pamphlet":"Strawberry","price":150},{"name":"Blueberry Lemon Mojito","pamphlet":"Blueberry Lemon","price":150},{"name":"Green Apple Mojito","pamphlet":"Green Apple","price":160},{"name":"Tangy Peach Mojito","pamphlet":"Tangy Peach","price":160},{"name":"Lemon Ginger Honey Mojito","pamphlet":"Lemon Ginger Honey","price":180},{"name":"Spicy Jalapeno Mojito","pamphlet":"Spicy Jalapeno","price":150},{"name":"Passion Fruit Mojito","pamphlet":"Passion Fruit","price":150}]},{"id":"shakes","name":"Shakes","items":[{"name":"Strawberry Shake","pamphlet":"Strawberry","price":160},{"name":"Coffee Caramel Shake","pamphlet":"Coffee Caramel","price":150},{"name":"Chocolate Shake","pamphlet":"Chocolate","price":180},{"name":"Cold Coffee","price":150},{"name":"Honey Banana Shake","pamphlet":"Honey Banana","price":140},{"name":"Oreo Chocolate Shake","pamphlet":"Oreo Chocolate","price":190},{"name":"Nutella Shake","pamphlet":"Nutella","price":250}]},{"id":"hot","name":"Hot Beverages","items":[{"name":"Hot Coffee","price":100},{"name":"Black Coffee","desc":"With or without sugar","price":50},{"name":"Hot Chocolate","price":160}]}]}</script>
+<!-- MENU-DATA:END -->
+
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('menu-data').textContent);
+  const WA = DATA.info.whatsapp;
+  const SIZES = DATA.sizeSets;
+  const SOURCES = { 'ig-pp': 'Instagram (Pizza Pro)', 'ig-cs': 'Instagram (Café Sia)', qr: 'Counter QR', google: 'Google Maps', wa: 'WhatsApp' };
+  const src = SOURCES[new URLSearchParams(location.search).get('src')] || '';
+  const rupee = n => '₹' + n.toLocaleString('en-IN');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Flat item index
+  const items = [];
+  DATA.categories.forEach(cat => cat.items.forEach((it, i) => items.push({ ...it, cat: cat.id, key: `${cat.id}:${i}` })));
+  const byKey = Object.fromEntries(items.map(it => [it.key, it]));
+
+  // Cart: { "cat:i|sizeIndex": qty }
+  let cart = {};
+  try { cart = JSON.parse(localStorage.getItem('ppcs-cart') || '{}') || {}; } catch (e) { cart = {}; }
+  for (const k of Object.keys(cart)) if (!byKey[k.split('|')[0]]) delete cart[k];
+  const save = () => { try { localStorage.setItem('ppcs-cart', JSON.stringify(cart)); } catch (e) {} };
+
+  const lineInfo = k => {
+    const [key, s] = k.split('|'); const it = byKey[key]; const si = Number(s);
+    const price = it.sizes ? it.prices[si] : it.price;
+    const size = it.sizes ? SIZES[it.sizes][si] : '';
+    return { it, size, price, qty: cart[k] };
+  };
+  const totals = () => Object.keys(cart).reduce((a, k) => { const l = lineInfo(k); a.n += l.qty; a.sum += l.qty * l.price; return a; }, { n: 0, sum: 0 });
+
+  // ---------- render menu ----------
+  const menu = document.getElementById('menu');
+  const chips = document.getElementById('chips');
+  function controlHTML(k, label) {
+    const q = cart[k] || 0;
+    if (!q) return `<button class="add" type="button" data-add="${k}" aria-label="Add ${esc(label)}">Add</button>`;
+    return `<span class="stepper"><button type="button" data-dec="${k}" aria-label="One less ${esc(label)}">−</button><span>${q}</span><button type="button" data-add="${k}" aria-label="One more ${esc(label)}">+</button></span>`;
+  }
+  function itemHTML(it) {
+    const desc = it.desc ? `<div class="ds">${esc(it.desc)}</div>` : '';
+    if (!it.sizes) {
+      return `<div class="item" data-key="${it.key}"><div class="nm">${esc(it.name)}</div><div class="pr">${rupee(it.price)} ${controlHTML(it.key + '|0', it.name)}</div>${desc}</div>`;
     }
+    const sizes = SIZES[it.sizes].map((s, i) => {
+      const k = `${it.key}|${i}`; const q = cart[k] || 0;
+      const label = `${it.name} ${s}`;
+      return q
+        ? `<span class="size in">${s} <b>${rupee(it.prices[i])}</b> ${controlHTML(k, label)}</span>`
+        : `<button class="size" type="button" data-add="${k}" aria-label="Add ${esc(label)}, ${rupee(it.prices[i])}">${s} <b>${rupee(it.prices[i])}</b> +</button>`;
+    }).join('');
+    return `<div class="item" data-key="${it.key}"><div class="nm">${esc(it.name)}</div><div></div>${desc}<div class="sizes">${sizes}</div></div>`;
+  }
+  function render() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    let html = '';
+    DATA.categories.forEach(cat => {
+      const list = items.filter(it => it.cat === cat.id && (!q || (it.name + ' ' + (it.desc || '') + ' ' + cat.name).toLowerCase().includes(q)));
+      if (!list.length) return;
+      html += `<section class="cat" id="c-${cat.id}"><h2>${esc(cat.name)}</h2>`;
+      if (cat.photo) html += `<div class="photo" style="background-image:url('${esc(cat.photo)}')" role="img" aria-label="${esc(cat.name)}"></div>`;
+      let g = null;
+      list.forEach(it => {
+        if (it.group && it.group !== g) { g = it.group; html += `<h3 class="group">${esc(g)}</h3>`; }
+        html += itemHTML(it);
+      });
+      html += '</section>';
+    });
+    menu.innerHTML = html || `<p class="empty">"${esc(q)}" nahi mila. Kuch aur try karo.</p>`;
+    chips.innerHTML = DATA.categories.filter(c => menu.querySelector('#c-' + c.id))
+      .map(c => `<a href="#c-${c.id}" data-chip="${c.id}">${esc(c.name.replace(/ \(.*\)/, m => m.includes('Thin') ? ' (Thin)' : ''))}</a>`).join('');
+    observe();
+    updateBar();
+  }
 
-    function playCheckoutSound() {
-      document.getElementById("checkout-sound").play();
+  // highlight current chip
+  let io;
+  function observe() {
+    if (io) io.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      chips.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.chip === e.target.id.slice(2)));
+      const on = chips.querySelector('a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }), { rootMargin: '-130px 0px -65% 0px' });
+    menu.querySelectorAll('section.cat').forEach(s => io.observe(s));
+  }
+
+  // ---------- cart ----------
+  const bar = document.getElementById('bar');
+  function updateBar() {
+    const t = totals();
+    bar.hidden = t.n === 0;
+    document.getElementById('barCount').textContent = `${t.n} item${t.n === 1 ? '' : 's'}`;
+    document.getElementById('barTotal').textContent = `View order · ${rupee(t.sum)}`;
+  }
+  let toastT;
+  function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1400); }
+
+  function change(k, d) {
+    cart[k] = (cart[k] || 0) + d;
+    if (cart[k] <= 0) delete cart[k];
+    save();
+    if (d > 0) { const l = lineInfo(k); toast(`${l.it.name}${l.size ? ' (' + l.size + ')' : ''} added`); }
+  }
+  // Re-render only the affected item to keep scroll position
+  function refreshItem(k) {
+    const key = k.split('|')[0];
+    const el = menu.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (el) el.outerHTML = itemHTML(byKey[key]);
+    updateBar();
+  }
+  menu.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'), d = e.target.closest('[data-dec]');
+    if (a) { change(a.dataset.add, 1); refreshItem(a.dataset.add); }
+    else if (d) { change(d.dataset.dec, -1); refreshItem(d.dataset.dec); }
+  });
+
+  const dlg = document.getElementById('cart');
+  function renderCart() {
+    const keys = Object.keys(cart);
+    document.getElementById('lines').innerHTML = keys.map(k => {
+      const l = lineInfo(k);
+      return `<div class="line"><div class="nm">${esc(l.it.name)}${l.size ? `<small>${l.size}</small>` : ''}</div>
+        <span class="stepper"><button type="button" data-cdec="${k}" aria-label="One less">−</button><span>${l.qty}</span><button type="button" data-cadd="${k}" aria-label="One more">+</button></span>
+        <div class="amt">${rupee(l.qty * l.price)}</div></div>`;
+    }).join('') || '<p class="empty">Abhi kuch nahi chuna.</p>';
+    const t = totals();
+    document.getElementById('total').textContent = rupee(t.sum);
+    const delivery = dlg.querySelector('input[name=mode]:checked').value === 'Home delivery';
+    document.getElementById('addrField').hidden = !delivery;
+    const w = document.getElementById('minWarn');
+    w.hidden = !(delivery && t.sum > 0 && t.sum < 300);
+    w.textContent = `Free delivery ₹300 se upar ke order pe hai. ${rupee(300 - t.sum)} aur add karo, ya pickup chuno.`;
+  }
+  document.getElementById('openCart').addEventListener('click', () => { renderCart(); dlg.showModal(); });
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg) return dlg.close();
+    const a = e.target.closest('[data-cadd]'), d = e.target.closest('[data-cdec]');
+    if (a) { change(a.dataset.cadd, 1); }
+    else if (d) { change(d.dataset.cdec, -1); }
+    else return;
+    renderCart(); render();
+    if (!Object.keys(cart).length) dlg.close();
+  });
+  dlg.addEventListener('change', renderCart);
+  document.getElementById('clear').addEventListener('click', () => { cart = {}; save(); render(); dlg.close(); });
+
+  function message() {
+    const t = totals();
+    const mode = dlg.querySelector('input[name=mode]:checked').value;
+    const name = document.getElementById('cName').value.trim();
+    const addr = document.getElementById('cAddr').value.trim();
+    const note = document.getElementById('cNote').value.trim();
+    const lines = Object.keys(cart).map((k, i) => {
+      const l = lineInfo(k);
+      return `${i + 1}. ${l.it.name}${l.size ? ' (' + l.size + ')' : ''} × ${l.qty} = ${rupee(l.qty * l.price)}`;
+    });
+    return [
+      'Namaste! 🙏 Mera order:', '', ...lines, '', `Total: ${rupee(t.sum)}`, '',
+      `Name: ${name || '-'}`, `Order type: ${mode}`,
+      mode === 'Home delivery' ? `Address: ${addr || '-'}` : null,
+      note ? `Note: ${note}` : null,
+      src ? `(via ${src})` : null
+    ].filter(x => x !== null).join('\n');
+  }
+  document.getElementById('send').addEventListener('click', () => {
+    if (!Object.keys(cart).length) return;
+    const mode = dlg.querySelector('input[name=mode]:checked').value;
+    if (mode === 'Home delivery' && !document.getElementById('cAddr').value.trim()) {
+      document.getElementById('cAddr').focus(); toast('Delivery address likho'); return;
     }
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
+  });
+  window.__ppcsMessage = message; // used by tests
 
-    function clearCart() {
-      cart = [];
-      updateCart();
-    }
-
-    function updateCart() {
-      const cartDiv = document.getElementById('cart-items');
-      const totalDiv = document.getElementById('cart-total');
-      const link = document.getElementById('whatsapp-link');
-
-      if (cart.length === 0) {
-        cartDiv.innerHTML = 'No items yet.';
-        link.style.display = 'none';
-        totalDiv.innerHTML = '';
-        return;
-      }
-
-      cartDiv.innerHTML = cart.map(c => `• ${c.item} – ₹${c.price}`).join('<br>');
-      const total = cart.reduce((sum, i) => sum + i.price, 0);
-      totalDiv.innerHTML = `<strong>Total: ₹${total}</strong>`;
-
-      const orderText = encodeURIComponent(`Hi! I want to order:\n${cart.map(c => '- ' + c.item + ' – ₹' + c.price).join('\n')}\nTotal: ₹${total}`);
-      link.href = `https://wa.me/918273652898?text=${orderText}`;
-      link.style.display = 'inline-block';
-    }
-
-    function showToast() {
-      const toast = document.getElementById("toast");
-      toast.className = "show";
-      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
-    }
-  </script>
+  if (src) document.getElementById('waDirect').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Namaste! 🙏 (via ${src})`)}`;
+  let st; document.getElementById('search').addEventListener('input', () => { clearTimeout(st); st = setTimeout(render, 120); });
+  render();
+})();
+</script>
 </body>
 </html>
