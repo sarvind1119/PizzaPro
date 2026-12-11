@@ -25,7 +25,7 @@
     --tomato: #E0624C; --veg: #5DBB7A; --gold: #F0B95A; --wa: #25C266; --shadow: none; --cool: #22332A;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 120px; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--body); -webkit-text-size-adjust: 100%; padding-bottom: 96px; }
   button, input, textarea, select { font: inherit; color: inherit; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
@@ -55,7 +55,29 @@
   .chips a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
   /* menu */
-  section.cat { padding-top: 22px; }
+  [hidden] { display: none !important; }
+  section.cat { padding-top: 22px; scroll-margin-top: var(--navh, 120px); }
+  #tandoor { scroll-margin-top: 16px; }
+
+  /* favourites strip */
+  .fav-note { color: var(--ink-soft); font-size: 14px; margin: -2px 0 4px; }
+
+  /* free-delivery nudge */
+  .nudge { max-width: 688px; margin: 0 auto 8px; font-size: 14px; font-weight: 600; }
+  .nudge .track { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+  .nudge .fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--wa)); border-radius: 99px; transition: width .3s; }
+  .nudge.done { color: var(--veg); }
+
+  /* cart upsell + validation */
+  .upsell { background: var(--beige); border-radius: 14px; padding: 10px 12px; margin: 10px 0 4px; }
+  .upsell b { display: block; font-size: 15px; margin-bottom: 6px; }
+  .upsell .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .upsell button { border: 1.5px dashed var(--tomato); background: var(--card); color: var(--ink); border-radius: 10px; padding: 6px 10px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+  .upsell button span { color: var(--tomato); font-weight: 800; }
+  .field.err input, .field.err textarea { border: 2px solid var(--tomato); }
+  .field .errmsg { display: none; color: var(--tomato); font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .field.err .errmsg { display: block; }
+  .handoff { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
   section.cat h2 { font: 800 26px/1.1 var(--display); margin: 0 0 4px; }
   .cat .photo { height: 150px; border-radius: 14px; background: var(--beige) center/cover; margin: 10px 0; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 14px; }
   h3.group { font: 800 13px var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 6px; }
@@ -92,7 +114,9 @@
   .sheet { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
   .sheet h2 { font: 800 24px var(--display); margin: 0; }
   .sheet .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .x-btn { background: var(--card); border: 1px solid var(--line); border-radius: 999px; width: 38px; height: 38px; cursor: pointer; font-size: 18px; }
+  .x-btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; width: 40px; height: 40px; cursor: pointer;
+           display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .x-btn svg { width: 18px; height: 18px; stroke: currentColor; }
   .line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .line .nm { font-weight: 600; line-height: 1.2; } .line .nm small { color: var(--ink-soft); display: block; }
   .line .amt { font-weight: 800; min-width: 60px; text-align: right; }
@@ -106,7 +130,7 @@
   .warn { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
   .send { width: 100%; background: var(--wa); color: var(--wa-ink); border: 0; border-radius: 14px; padding: 15px; font-weight: 800; font-size: 18px; cursor: pointer; margin-top: 8px; }
   .clear { width: 100%; background: transparent; border: 0; color: var(--ink-soft); padding: 12px; cursor: pointer; text-decoration: underline; }
-  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   .toast.show { opacity: 1; }
   /* hero art */
   .hero-top { display: flex; align-items: center; gap: 10px; }
@@ -250,23 +274,26 @@
 </div>
 
 <div class="bar" id="bar" hidden>
+  <div class="nudge" id="nudge" aria-live="polite"><span id="nudgeText"></span><div class="track"><div class="fill" id="nudgeFill"></div></div></div>
   <button id="openCart" type="button"><span id="barCount">0 items</span><span id="barTotal">View order · ₹0</span></button>
 </div>
 
 <dialog id="cart" aria-labelledby="cartTitle">
   <form class="sheet" method="dialog" id="cartForm">
-    <div class="top"><h2 id="cartTitle">Your order</h2><button class="x-btn" value="close" aria-label="Close">✕</button></div>
+    <div class="top"><h2 id="cartTitle">Your order</h2><button class="x-btn" value="close" aria-label="Close order"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="lines"></div>
+    <div class="upsell" id="upsell" hidden></div>
     <div class="total"><span>Total</span><span id="total">₹0</span></div>
     <div class="seg" role="radiogroup" aria-label="Delivery or pickup">
       <label><input type="radio" name="mode" value="Home delivery" checked> 🛵 Home delivery</label>
       <label><input type="radio" name="mode" value="Pickup / dine-in"> 🏃 Pickup / dine-in</label>
     </div>
     <div class="warn" id="minWarn" hidden></div>
-    <label class="field"><span>Aapka naam</span><input id="cName" autocomplete="name" placeholder="Name"></label>
-    <label class="field" id="addrField"><span>Delivery address / landmark</span><textarea id="cAddr" rows="2" autocomplete="street-address" placeholder="Ghar ka pata, landmark"></textarea></label>
+    <label class="field" id="nameField"><span>Aapka naam</span><input id="cName" autocomplete="name" placeholder="Name" aria-describedby="nameErr"><span class="errmsg" id="nameErr">Apna naam likho</span></label>
+    <label class="field" id="addrField"><span>Delivery address / landmark</span><textarea id="cAddr" rows="2" autocomplete="street-address" placeholder="Ghar ka pata, landmark" aria-describedby="addrErr"></textarea><span class="errmsg" id="addrErr">Delivery ke liye address zaroori hai</span></label>
     <label class="field"><span>Kuch special? (optional)</span><input id="cNote" placeholder="e.g. less spicy, extra cheese"></label>
     <button class="send" type="button" id="send">Order on WhatsApp</button>
+    <p class="handoff">WhatsApp khulega, aapka itemised order already likha hoga — bas Send dabao. Confirmation aur payment details chat pe.</p>
     <button class="clear" type="button" id="clear">Clear order</button>
   </form>
 </dialog>
@@ -274,7 +301,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- MENU-DATA:START (generated from brand-kit/menu-data.json by brand-kit/tools/build_menu.py — edit the JSON, not this) -->
-<script id="menu-data" type="application/json">{"_source":"from-cousin/cafe sia  Pamphlet menu fb.pdf (2 pages). Transcribed exactly; 'pamphlet' field keeps the original spelling where the display name corrects a typo. Two-price items are labelled Half/Full as an assumption - see 00-to-confirm-with-him.md.","info":{"phone":"8273652898","whatsapp":"918273652898","pureVeg":true,"delivery":"Free home delivery up to 2 km, minimum order Rs. 300","parties":"Special arrangements for Birthday / Anniversary / Kitty Party","address":"Balawala, Near Bangi Pulia, Dehradun, Uttarakhand 248019","plusCode":"7463+2F Dehradun","mapsUrl":"https://maps.google.com/?q=7463%2B2F+Dehradun","hours":{"pizzaPro":"Mon-Wed 11 AM-9 PM, Thu-Sun 11:30 AM-9 PM (Google Maps)","cafeSia":"Daily 10 AM-10:30 PM (Google Maps)"}},"sizeSets":{"RML":["Regular","Medium","Large"],"HF":["Half","Full"]},"categories":[{"id":"soups","name":"Soups","items":[{"name":"Hot 'n' Sour Soup","pamphlet":"Hot 'n' Sour","price":70},{"name":"Manchow Soup","pamphlet":"Manchow","price":80},{"name":"Tomato Soup","pamphlet":"Tomato","price":60},{"name":"Lemon Coriander Soup","pamphlet":"Lemon Coriander","price":70},{"name":"Noodle Veg Soup","pamphlet":"Noodle Veg","price":70},{"name":"Lung Fung Soup","pamphlet":"Lung Fung","price":80},{"name":"Vegetable Soup","pamphlet":"Vegetable","price":60}]},{"id":"fries","name":"Fries","items":[{"name":"French Fry","price":120},{"name":"Peri Peri Fry","price":140}]},{"id":"wok","name":"From The Wok","items":[{"name":"Crispy Chilli Potato","pamphlet":"Crispy Chilly Potato","price":170},{"name":"Crispy Honey Chilli Potato","price":180},{"name":"Crispy Corn","sizes":"HF","prices":[150,230]},{"name":"Veg Manchurian (Dry/Gravy)","sizes":"HF","prices":[130,200]},{"name":"Paneer Manchurian (Dry/Gravy)","sizes":"HF","prices":[160,230]},{"name":"Paneer Hot Garlic","sizes":"HF","prices":[180,280]},{"name":"Veg Spring Roll","sizes":"HF","prices":[120,180]},{"name":"Cheesy Spring Roll","sizes":"HF","prices":[170,250]}]},{"id":"rice","name":"Sizzling Rice","items":[{"name":"Veg Fried Rice","sizes":"HF","prices":[150,220]},{"name":"Paneer Fried Rice","sizes":"HF","prices":[170,250]},{"name":"Schezwan Fried Rice","sizes":"HF","prices":[160,230]},{"name":"Fried Rice (Hakka Style)","sizes":"HF","prices":[160,230]},{"name":"Mushroom Fried Rice","sizes":"HF","prices":[150,220]}]},{"id":"noodles","name":"Noodles","items":[{"name":"Schezwan Veg Noodles","price":160},{"name":"Chilli Garlic Noodles","pamphlet":"Chilli Garlic","price":160},{"name":"Veg Hakka Noodles","price":180},{"name":"Veg Paneer Noodles","price":200},{"name":"Singaporean Noodles","pamphlet":"Singaporean","price":180}]},{"id":"momo","name":"Momo","items":[{"name":"Jhol Momo","price":170},{"name":"Devil Momo","price":170},{"name":"Corn Cheese Momo","pamphlet":"Corn Cheese","price":150},{"name":"Veg Momo","price":100},{"name":"Lauki Momo","price":100}]},{"id":"thukpa","name":"Thukpa","items":[{"name":"Vegetable Thukpa","pamphlet":"Vegetable","price":150},{"name":"Himalayan Thukpa","pamphlet":"Himalayan","price":180},{"name":"Mokthuk","desc":"Veg soup with momo","price":240}]},{"id":"thincrust","name":"Pizza (Thin Crust)","items":[{"name":"Pizza Diavola","desc":"Onion & chilli with capsicum","pamphletDesc":"Onion & Chilli with Capsium","price":350},{"name":"Italiano","desc":"Jalapeno, paneer, paprika, onion, olives, bell peppers","pamphletDesc":"Jalapeno, Paneer, Peprika, Onion, Olives, Bell Peppers","price":380},{"name":"Corn Capsico Blaze","desc":"Corn & capsicum","price":320},{"name":"Classic Margherita (Thin Crust)","pamphlet":"Classic Margherita","price":320},{"name":"Cafe Sia Style","pamphlet":"Cafe Siz Style","desc":"Mushroom, corn, onion","price":360}]},{"id":"pasta","name":"Pasta","items":[{"name":"Veg Arrabiata","desc":"Red sauce pasta with bell peppers, zucchini, onion","price":220},{"name":"White Sauce Pasta","desc":"Pasta in white sauce with zucchini, bell pepper, onion, corn, mushroom","price":280},{"name":"Veg Aglio E Olio","pamphlet":"Veg Aglo 'E' Olio","desc":"Butter tossed pasta with vegetables","price":220}]},{"id":"pizza","name":"Pizza (Regular / Medium / Large)","groups":true,"items":[{"group":"Single Toppings","name":"Margherita","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Onion Pizza","pamphlet":"Onion","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Capsicum Pizza","pamphlet":"Capsicum","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Tomato Pizza","pamphlet":"Tomato","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Mushroom Pizza","pamphlet":"Mushroom","sizes":"RML","prices":[120,200,350]},{"group":"Single Toppings","name":"Corn & Cheese Pizza","pamphlet":"Corn & Cheese","sizes":"RML","prices":[120,200,350]},{"group":"Veggie Trio","name":"Corn Capsicum Olives","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Mushroom","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Onion Tomato Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Jalapeno Paprika Capsicum","pamphlet":"Jalapeno Peprika Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Veg Jalfrezi","pamphlet":"Veg Jalfrazi","desc":"Onion, capsicum, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Fresh Veggietariana","desc":"Capsicum, onion, mushroom, tomato","sizes":"RML","prices":[150,250,400]},{"group":"Out of the Box","name":"Achari Veg","desc":"Capsicum, onion, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Mexican Veg","desc":"Chopped olives, onion, capsicum, tomato","sizes":"RML","prices":[160,280,400]},{"group":"Out of the Box","name":"Extra Veggieanza","pamphlet":"Extra Vegg(ie)anza","desc":"Corn, capsicum, onion, mushroom, olives, tomato, jalapeno, paprika","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Kadai Paneer Pizza","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Peppy Paneer","desc":"Capsicum, paprika, paneer","sizes":"RML","prices":[150,250,380]},{"group":"Paneer Special","name":"Achari Paneer","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Jalfrezi Paneer","pamphlet":"Jhalfrezi Paneer","desc":"Capsicum, corn","sizes":"RML","prices":[160,280,400]}]},{"id":"addon","name":"Pizza Add-ons","items":[{"name":"Add-on: Single Veg","pamphlet":"Single Veg","sizes":"RML","prices":[20,30,40]},{"name":"Add-on: Cheese","pamphlet":"Cheese","sizes":"RML","prices":[40,60,100]},{"name":"Add-on: Paneer","pamphlet":"Paneer","sizes":"RML","prices":[40,60,100]}]},{"id":"grilled","name":"Sandwich & Others Grilled","items":[{"name":"Veg Yasai Sandwich","desc":"Mushroom, tomato, onion, capsicum","price":130},{"name":"Cheese Chilli Garlic Toast","price":100},{"name":"Cheesy Fries","price":250},{"name":"French Fries (Salty)","price":100},{"name":"French Fries (Masala)","price":120}]},{"id":"icetea","name":"Ice Tea","items":[{"name":"Peach Ice Tea","pamphlet":"Peach","price":130},{"name":"Ginger Honey Ice Tea","pamphlet":"Ginger Honey","price":150},{"name":"Lemon Ice Tea","pamphlet":"Lemon","price":120}]},{"id":"mojito","name":"Mojito","items":[{"name":"Fresh Lime Soda/Water","price":100},{"name":"Classic Mint Mojito","pamphlet":"Classic Mint","price":130},{"name":"Strawberry Mojito","pamphlet":"Strawberry","price":150},{"name":"Blueberry Lemon Mojito","pamphlet":"Blueberry Lemon","price":150},{"name":"Green Apple Mojito","pamphlet":"Green Apple","price":160},{"name":"Tangy Peach Mojito","pamphlet":"Tangy Peach","price":160},{"name":"Lemon Ginger Honey Mojito","pamphlet":"Lemon Ginger Honey","price":180},{"name":"Spicy Jalapeno Mojito","pamphlet":"Spicy Jalapeno","price":150},{"name":"Passion Fruit Mojito","pamphlet":"Passion Fruit","price":150}]},{"id":"shakes","name":"Shakes","items":[{"name":"Strawberry Shake","pamphlet":"Strawberry","price":160},{"name":"Coffee Caramel Shake","pamphlet":"Coffee Caramel","price":150},{"name":"Chocolate Shake","pamphlet":"Chocolate","price":180},{"name":"Cold Coffee","price":150},{"name":"Honey Banana Shake","pamphlet":"Honey Banana","price":140},{"name":"Oreo Chocolate Shake","pamphlet":"Oreo Chocolate","price":190},{"name":"Nutella Shake","pamphlet":"Nutella","price":250}]},{"id":"hot","name":"Hot Beverages","items":[{"name":"Hot Coffee","price":100},{"name":"Black Coffee","desc":"With or without sugar","price":50},{"name":"Hot Chocolate","price":160}]}]}</script>
+<script id="menu-data" type="application/json">{"_source":"from-cousin/cafe sia  Pamphlet menu fb.pdf (2 pages). Transcribed exactly; 'pamphlet' field keeps the original spelling where the display name corrects a typo. Two-price items are labelled Half/Full as an assumption - see 00-to-confirm-with-him.md.","info":{"phone":"8273652898","whatsapp":"918273652898","pureVeg":true,"delivery":"Free home delivery up to 2 km, minimum order Rs. 300","parties":"Special arrangements for Birthday / Anniversary / Kitty Party","address":"Balawala, Near Bangi Pulia, Dehradun, Uttarakhand 248019","plusCode":"7463+2F Dehradun","mapsUrl":"https://maps.google.com/?q=7463%2B2F+Dehradun","hours":{"pizzaPro":"Mon-Wed 11 AM-9 PM, Thu-Sun 11:30 AM-9 PM (Google Maps)","cafeSia":"Daily 10 AM-10:30 PM (Google Maps)"}},"favourites":{"title":"Reviews ke favourites","note":"Google reviews mein inki sabse zyada tareef hui hai.","_evidence":"Margherita: Google review highlight 'Had pizza margherita, I felt the aroma of fresh tomatoes, and ordered one more.' Jhol Momo: Google review 'Very Tasty jhol momos' + review tag 'momos'. White Sauce Pasta: Google review 'Delicious white Sauce Pasta' (Deepak Joshi, on Instagram grid). Add his real bestsellers here once he confirms.","items":["Margherita","Jhol Momo","White Sauce Pasta"]},"sizeSets":{"RML":["Regular","Medium","Large"],"HF":["Half","Full"]},"categories":[{"id":"soups","name":"Soups","items":[{"name":"Hot 'n' Sour Soup","pamphlet":"Hot 'n' Sour","price":70},{"name":"Manchow Soup","pamphlet":"Manchow","price":80},{"name":"Tomato Soup","pamphlet":"Tomato","price":60},{"name":"Lemon Coriander Soup","pamphlet":"Lemon Coriander","price":70},{"name":"Noodle Veg Soup","pamphlet":"Noodle Veg","price":70},{"name":"Lung Fung Soup","pamphlet":"Lung Fung","price":80},{"name":"Vegetable Soup","pamphlet":"Vegetable","price":60}]},{"id":"fries","name":"Fries","items":[{"name":"French Fry","price":120},{"name":"Peri Peri Fry","price":140}]},{"id":"wok","name":"From The Wok","items":[{"name":"Crispy Chilli Potato","pamphlet":"Crispy Chilly Potato","price":170},{"name":"Crispy Honey Chilli Potato","price":180},{"name":"Crispy Corn","sizes":"HF","prices":[150,230]},{"name":"Veg Manchurian (Dry/Gravy)","sizes":"HF","prices":[130,200]},{"name":"Paneer Manchurian (Dry/Gravy)","sizes":"HF","prices":[160,230]},{"name":"Paneer Hot Garlic","sizes":"HF","prices":[180,280]},{"name":"Veg Spring Roll","sizes":"HF","prices":[120,180]},{"name":"Cheesy Spring Roll","sizes":"HF","prices":[170,250]}]},{"id":"rice","name":"Sizzling Rice","items":[{"name":"Veg Fried Rice","sizes":"HF","prices":[150,220]},{"name":"Paneer Fried Rice","sizes":"HF","prices":[170,250]},{"name":"Schezwan Fried Rice","sizes":"HF","prices":[160,230]},{"name":"Fried Rice (Hakka Style)","sizes":"HF","prices":[160,230]},{"name":"Mushroom Fried Rice","sizes":"HF","prices":[150,220]}]},{"id":"noodles","name":"Noodles","items":[{"name":"Schezwan Veg Noodles","price":160},{"name":"Chilli Garlic Noodles","pamphlet":"Chilli Garlic","price":160},{"name":"Veg Hakka Noodles","price":180},{"name":"Veg Paneer Noodles","price":200},{"name":"Singaporean Noodles","pamphlet":"Singaporean","price":180}]},{"id":"momo","name":"Momo","items":[{"name":"Jhol Momo","price":170},{"name":"Devil Momo","price":170},{"name":"Corn Cheese Momo","pamphlet":"Corn Cheese","price":150},{"name":"Veg Momo","price":100},{"name":"Lauki Momo","price":100}]},{"id":"thukpa","name":"Thukpa","items":[{"name":"Vegetable Thukpa","pamphlet":"Vegetable","price":150},{"name":"Himalayan Thukpa","pamphlet":"Himalayan","price":180},{"name":"Mokthuk","desc":"Veg soup with momo","price":240}]},{"id":"thincrust","name":"Pizza (Thin Crust)","items":[{"name":"Pizza Diavola","desc":"Onion & chilli with capsicum","pamphletDesc":"Onion & Chilli with Capsium","price":350},{"name":"Italiano","desc":"Jalapeno, paneer, paprika, onion, olives, bell peppers","pamphletDesc":"Jalapeno, Paneer, Peprika, Onion, Olives, Bell Peppers","price":380},{"name":"Corn Capsico Blaze","desc":"Corn & capsicum","price":320},{"name":"Classic Margherita (Thin Crust)","pamphlet":"Classic Margherita","price":320},{"name":"Cafe Sia Style","pamphlet":"Cafe Siz Style","desc":"Mushroom, corn, onion","price":360}]},{"id":"pasta","name":"Pasta","items":[{"name":"Veg Arrabiata","desc":"Red sauce pasta with bell peppers, zucchini, onion","price":220},{"name":"White Sauce Pasta","desc":"Pasta in white sauce with zucchini, bell pepper, onion, corn, mushroom","price":280},{"name":"Veg Aglio E Olio","pamphlet":"Veg Aglo 'E' Olio","desc":"Butter tossed pasta with vegetables","price":220}]},{"id":"pizza","name":"Pizza (Regular / Medium / Large)","groups":true,"items":[{"group":"Single Toppings","name":"Margherita","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Onion Pizza","pamphlet":"Onion","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Capsicum Pizza","pamphlet":"Capsicum","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Tomato Pizza","pamphlet":"Tomato","sizes":"RML","prices":[100,180,320]},{"group":"Single Toppings","name":"Mushroom Pizza","pamphlet":"Mushroom","sizes":"RML","prices":[120,200,350]},{"group":"Single Toppings","name":"Corn & Cheese Pizza","pamphlet":"Corn & Cheese","sizes":"RML","prices":[120,200,350]},{"group":"Veggie Trio","name":"Corn Capsicum Olives","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Mushroom","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Corn Onion Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Onion Tomato Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Veggie Trio","name":"Jalapeno Paprika Capsicum","pamphlet":"Jalapeno Peprika Capsicum","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Veg Jalfrezi","pamphlet":"Veg Jalfrazi","desc":"Onion, capsicum, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Fresh Veggietariana","desc":"Capsicum, onion, mushroom, tomato","sizes":"RML","prices":[150,250,400]},{"group":"Out of the Box","name":"Achari Veg","desc":"Capsicum, onion, corn","sizes":"RML","prices":[150,250,380]},{"group":"Out of the Box","name":"Mexican Veg","desc":"Chopped olives, onion, capsicum, tomato","sizes":"RML","prices":[160,280,400]},{"group":"Out of the Box","name":"Extra Veggieanza","pamphlet":"Extra Vegg(ie)anza","desc":"Corn, capsicum, onion, mushroom, olives, tomato, jalapeno, paprika","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Kadai Paneer Pizza","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Peppy Paneer","desc":"Capsicum, paprika, paneer","sizes":"RML","prices":[150,250,380]},{"group":"Paneer Special","name":"Achari Paneer","desc":"Onion, capsicum, paneer","sizes":"RML","prices":[160,280,400]},{"group":"Paneer Special","name":"Jalfrezi Paneer","pamphlet":"Jhalfrezi Paneer","desc":"Capsicum, corn","sizes":"RML","prices":[160,280,400]}]},{"id":"addon","name":"Pizza Add-ons","items":[{"name":"Add-on: Single Veg","pamphlet":"Single Veg","sizes":"RML","prices":[20,30,40]},{"name":"Add-on: Cheese","pamphlet":"Cheese","sizes":"RML","prices":[40,60,100]},{"name":"Add-on: Paneer","pamphlet":"Paneer","sizes":"RML","prices":[40,60,100]}]},{"id":"grilled","name":"Sandwich & Others Grilled","items":[{"name":"Veg Yasai Sandwich","desc":"Mushroom, tomato, onion, capsicum","price":130},{"name":"Cheese Chilli Garlic Toast","price":100},{"name":"Cheesy Fries","price":250},{"name":"French Fries (Salty)","price":100},{"name":"French Fries (Masala)","price":120}]},{"id":"icetea","name":"Ice Tea","items":[{"name":"Peach Ice Tea","pamphlet":"Peach","price":130},{"name":"Ginger Honey Ice Tea","pamphlet":"Ginger Honey","price":150},{"name":"Lemon Ice Tea","pamphlet":"Lemon","price":120}]},{"id":"mojito","name":"Mojito","items":[{"name":"Fresh Lime Soda/Water","price":100},{"name":"Classic Mint Mojito","pamphlet":"Classic Mint","price":130},{"name":"Strawberry Mojito","pamphlet":"Strawberry","price":150},{"name":"Blueberry Lemon Mojito","pamphlet":"Blueberry Lemon","price":150},{"name":"Green Apple Mojito","pamphlet":"Green Apple","price":160},{"name":"Tangy Peach Mojito","pamphlet":"Tangy Peach","price":160},{"name":"Lemon Ginger Honey Mojito","pamphlet":"Lemon Ginger Honey","price":180},{"name":"Spicy Jalapeno Mojito","pamphlet":"Spicy Jalapeno","price":150},{"name":"Passion Fruit Mojito","pamphlet":"Passion Fruit","price":150}]},{"id":"shakes","name":"Shakes","items":[{"name":"Strawberry Shake","pamphlet":"Strawberry","price":160},{"name":"Coffee Caramel Shake","pamphlet":"Coffee Caramel","price":150},{"name":"Chocolate Shake","pamphlet":"Chocolate","price":180},{"name":"Cold Coffee","price":150},{"name":"Honey Banana Shake","pamphlet":"Honey Banana","price":140},{"name":"Oreo Chocolate Shake","pamphlet":"Oreo Chocolate","price":190},{"name":"Nutella Shake","pamphlet":"Nutella","price":250}]},{"id":"hot","name":"Hot Beverages","items":[{"name":"Hot Coffee","price":100},{"name":"Black Coffee","desc":"With or without sugar","price":50},{"name":"Hot Chocolate","price":160}]}]}</script>
 <!-- MENU-DATA:END -->
 
 <script>
@@ -291,6 +318,12 @@
   const items = [];
   DATA.categories.forEach(cat => cat.items.forEach((it, i) => items.push({ ...it, cat: cat.id, key: `${cat.id}:${i}` })));
   const byKey = Object.fromEntries(items.map(it => [it.key, it]));
+  const MIN_ORDER = 300;
+  const ADDONS = items.filter(it => it.cat === 'addon');
+  // Favourites = dishes his Google reviews praise (menu-data.json "favourites"); no invented bestsellers
+  const favCfg = DATA.favourites || { items: [] };
+  const FAV = { id: 'fav', name: favCfg.title || 'Favourites', note: favCfg.note || '',
+    items: favCfg.items.map(n => items.find(it => it.name === n)).filter(Boolean) };
 
   // Cart: { "cat:i|sizeIndex": qty }
   let cart = {};
@@ -332,6 +365,7 @@
     hot: steam(55) + `<path d="M30 48h50v36a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#F6E7D3"/><path d="M80 56h6a10 10 0 0 1 0 20h-6"/><ellipse cx="55" cy="48" rx="25" ry="5" fill="#6B3E26"/><path d="M48 70c4-6 10-6 14 0-4 6-10 6-14 0z" fill="#C6402B" stroke="none"/>`
   };
   const svg = key => `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ART[key] || ''}</svg>`;
+  ART.fav = ART.hero;
   const DRINKS = new Set(['icetea', 'mojito', 'shakes', 'hot']);
   function banner(cat) {
     const all = cat.items.flatMap(it => it.prices || [it.price]);
@@ -415,7 +449,13 @@
   function render() {
     const q = document.getElementById('search').value.trim().toLowerCase();
     let html = '';
+    if (!q && FAV.items.length) {
+      html += `<section class="cat" id="c-fav">${banner(FAV)}<p class="fav-note">${esc(FAV.note)}</p>`;
+      FAV.items.forEach(it => { html += itemHTML(it); });
+      html += '</section>';
+    }
     DATA.categories.forEach(cat => {
+      if (cat.id === 'addon') return; // shown as upsell in the order sheet
       const list = items.filter(it => it.cat === cat.id && (!q || (it.name + ' ' + (it.desc || '') + ' ' + cat.name).toLowerCase().includes(q)));
       if (!list.length) return;
       html += `<section class="cat" id="c-${cat.id}">${banner(cat)}`;
@@ -427,10 +467,11 @@
       html += '</section>';
     });
     menu.innerHTML = html || `<p class="empty">"${esc(q)}" nahi mila. Kuch aur try karo.</p>`;
-    chips.innerHTML = DATA.categories.filter(c => menu.querySelector('#c-' + c.id))
-      .map(c => `<a href="#c-${c.id}" data-chip="${c.id}">${esc(c.name.replace(/ \(.*\)/, m => m.includes('Thin') ? ' (Thin)' : ''))}</a>`).join('');
+    chips.innerHTML = [FAV, ...DATA.categories].filter(c => menu.querySelector('#c-' + c.id))
+      .map(c => `<a href="#c-${c.id}" data-chip="${c.id}">${c.id === 'fav' ? '⭐ Favourites' : esc(c.name.replace(/ \(.*\)/, m => m.includes('Thin') ? ' (Thin)' : ''))}</a>`).join('');
     observe();
     updateBar();
+    setNavH();
   }
 
   // highlight current chip
@@ -441,10 +482,26 @@
     io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       chips.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.chip === e.target.id.slice(2)));
-      const on = chips.querySelector('a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      // Scroll only the pill row sideways; scrollIntoView here would cancel the page's smooth scroll.
+      const on = chips.querySelector('a.on');
+      if (on) chips.scrollTo({ left: on.offsetLeft - chips.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' });
     }), { rootMargin: '-130px 0px -65% 0px' });
     menu.querySelectorAll('section.cat').forEach(s => io.observe(s));
   }
+
+  // Pill click: scroll to the section below the sticky bar
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  chips.addEventListener('click', e => {
+    const a = e.target.closest('a[data-chip]'); if (!a) return;
+    const sec = document.getElementById('c-' + a.dataset.chip); if (!sec) return;
+    e.preventDefault();
+    sec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', '#c-' + a.dataset.chip);
+  });
+  const nav = document.querySelector('.nav');
+  const setNavH = () => document.documentElement.style.setProperty('--navh', (nav.offsetHeight + 8) + 'px');
+  addEventListener('resize', setNavH);
+  if (document.fonts) document.fonts.ready.then(setNavH);
 
   // ---------- cart ----------
   const bar = document.getElementById('bar');
@@ -453,6 +510,12 @@
     bar.hidden = t.n === 0;
     document.getElementById('barCount').textContent = `${t.n} item${t.n === 1 ? '' : 's'}`;
     document.getElementById('barTotal').textContent = `View order · ${rupee(t.sum)}`;
+    const nudge = document.getElementById('nudge'), left = MIN_ORDER - t.sum;
+    nudge.classList.toggle('done', left <= 0);
+    document.getElementById('nudgeText').textContent = left > 0
+      ? `${rupee(left)} aur add karo — free home delivery (2 km tak)`
+      : '🎉 Free home delivery unlocked (2 km tak)';
+    document.getElementById('nudgeFill').style.width = Math.min(100, t.sum / MIN_ORDER * 100) + '%';
   }
   let toastT;
   function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1400); }
@@ -461,13 +524,15 @@
     cart[k] = (cart[k] || 0) + d;
     if (cart[k] <= 0) delete cart[k];
     save();
-    if (d > 0) { const l = lineInfo(k); toast(`${l.it.name}${l.size ? ' (' + l.size + ')' : ''} added`); }
+    if (d > 0) {
+      const l = lineInfo(k);
+      toast(`${l.it.name}${l.size ? ' (' + l.size + ')' : ''} added${l.it.cat === 'pizza' ? ' · add-ons order mein' : ''}`);
+    }
   }
-  // Re-render only the affected item to keep scroll position
+  // Re-render only the affected item (it can appear twice: Favourites + its category)
   function refreshItem(k) {
     const key = k.split('|')[0];
-    const el = menu.querySelector(`[data-key="${CSS.escape(key)}"]`);
-    if (el) el.outerHTML = itemHTML(byKey[key]);
+    menu.querySelectorAll(`[data-key="${CSS.escape(key)}"]`).forEach(el => { el.outerHTML = itemHTML(byKey[key]); });
     updateBar();
   }
   menu.addEventListener('click', e => {
@@ -485,13 +550,21 @@
         <span class="stepper"><button type="button" data-cdec="${k}" aria-label="One less">−</button><span>${l.qty}</span><button type="button" data-cadd="${k}" aria-label="One more">+</button></span>
         <div class="amt">${rupee(l.qty * l.price)}</div></div>`;
     }).join('') || '<p class="empty">Abhi kuch nahi chuna.</p>';
+    // Add-on upsell for each R/M/L pizza size in the order (only the add-ons on his menu)
+    const sizesInCart = [...new Set(keys.filter(k => byKey[k.split('|')[0]].cat === 'pizza').map(k => Number(k.split('|')[1])))].sort();
+    const up = document.getElementById('upsell');
+    up.hidden = !sizesInCart.length;
+    up.innerHTML = sizesInCart.length ? '<b>Pizza ke saath add karo?</b><div class="row">' + sizesInCart.flatMap(si =>
+      ADDONS.map(a => `<button type="button" data-cadd="${a.key}|${si}">+ ${esc(a.name.replace('Add-on: ', ''))} (${SIZES.RML[si]}) <span>${rupee(a.prices[si])}</span>${cart[a.key + '|' + si] ? ` ×${cart[a.key + '|' + si]}` : ''}</button>`)
+    ).join('') + '</div>' : '';
     const t = totals();
     document.getElementById('total').textContent = rupee(t.sum);
     const delivery = dlg.querySelector('input[name=mode]:checked').value === 'Home delivery';
     document.getElementById('addrField').hidden = !delivery;
+    if (!delivery) document.getElementById('addrField').classList.remove('err');
     const w = document.getElementById('minWarn');
-    w.hidden = !(delivery && t.sum > 0 && t.sum < 300);
-    w.textContent = `Free delivery ₹300 se upar ke order pe hai. ${rupee(300 - t.sum)} aur add karo, ya pickup chuno.`;
+    w.hidden = !(delivery && t.sum > 0 && t.sum < MIN_ORDER);
+    w.textContent = `Free delivery ${rupee(MIN_ORDER)} se upar ke order pe hai. ${rupee(MIN_ORDER - t.sum)} aur add karo, ya pickup chuno.`;
   }
   document.getElementById('openCart').addEventListener('click', () => { renderCart(); dlg.showModal(); });
   dlg.addEventListener('click', e => {
@@ -527,15 +600,28 @@
   document.getElementById('send').addEventListener('click', () => {
     if (!Object.keys(cart).length) return;
     const mode = dlg.querySelector('input[name=mode]:checked').value;
-    if (mode === 'Home delivery' && !document.getElementById('cAddr').value.trim()) {
-      document.getElementById('cAddr').focus(); toast('Delivery address likho'); return;
-    }
+    const checks = [['nameField', 'cName', true], ['addrField', 'cAddr', mode === 'Home delivery']];
+    let first = null;
+    checks.forEach(([f, i, need]) => {
+      const bad = need && !document.getElementById(i).value.trim();
+      document.getElementById(f).classList.toggle('err', bad);
+      document.getElementById(i).setAttribute('aria-invalid', bad);
+      if (bad && !first) first = document.getElementById(i);
+    });
+    if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: REDUCE ? 'auto' : 'smooth' }); return; }
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
   });
+  ['cName', 'cAddr'].forEach(id => document.getElementById(id).addEventListener('input', e => {
+    if (e.target.value.trim()) { e.target.closest('.field').classList.remove('err'); e.target.setAttribute('aria-invalid', 'false'); }
+  }));
   window.__ppcsMessage = message; // used by tests
 
   if (src) document.getElementById('waDirect').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Namaste! 🙏 (via ${src})`)}`;
-  let st; document.getElementById('search').addEventListener('input', () => { clearTimeout(st); st = setTimeout(render, 120); });
+  // Live search: filter as they type (input), also when the field's clear (x) button is used (search)
+  let st; const live = () => { clearTimeout(st); st = setTimeout(render, 120); };
+  const sEl = document.getElementById('search');
+  sEl.addEventListener('input', live); sEl.addEventListener('search', live);
+  sEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sEl.blur(); } });
   render();
 })();
 </script>
